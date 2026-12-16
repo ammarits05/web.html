@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stuck with U — Bilingual Text Runner</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap');
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #3b0d2b 0%, #17071a 55%, #09020a 100%);
+      font-family: 'Prompt', sans-serif;
+      color: #fff;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(20, 7, 26, 0.9);
+      border: 1px solid rgba(255, 77, 109, 0.28);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: #ff8fa3;
+    }
+
+    .stage {
+      background: rgba(8, 3, 12, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 18px 16px;
+      min-height: 290px;
+      max-height: 390px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .verse-block {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: transform 0.25s;
+    }
+
+    .verse-block:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .verse-block.active {
+      transform: translateX(4px);
+    }
+
+    .en-line {
+      margin: 0 0 3px;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.35);
+      transition: color 0.25s;
+    }
+
+    .th-line {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.55;
+      color: rgba(255, 179, 198, 0.28);
+      transition: color 0.25s;
+    }
+
+    .verse-block.active .en-line {
+      color: #ffffff;
+    }
+
+    .verse-block.active .th-line {
+      color: #ff8fa3;
+    }
+
+    .verse-block.done .en-line {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .verse-block.done .th-line {
+      color: rgba(255, 179, 198, 0.65);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #ff4d6d;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 0.75s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 120px;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.02);
+    }
+
+    .btn-run {
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+      color: #fff;
+    }
+
+    .btn-stop {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffe5ec;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-yt {
+      flex: 1 1 100%;
+      background: #ff0033;
+      color: #fff;
+    }
+
+    /* กล่องข้อความเด้งขึ้นตอนจบ */
+    .end-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 2, 14, 0.68);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 20;
+    }
+
+    .end-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .end-popup {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, #2d0c28 0%, #160618 100%);
+      border: 1px solid rgba(255, 117, 143, 0.45);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      transform: translateY(28px) scale(0.85);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .end-overlay.show .end-popup {
+      transform: translateY(0) scale(1);
+    }
+
+    .end-popup h2 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      color: #ff8fa3;
+    }
+
+    .end-popup p {
+      margin: 0 0 22px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #fff0f3;
+    }
+
+    .popup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="top-bar">
+      <span>Stuck with U — จัสตินบีเบอร์</span>
+      <span id="statusText">พร้อมเล่น</span>
+    </div>
+
+    <div class="stage" id="stage"></div>
+
+    <div class="controls">
+      <button class="btn-run" onclick="playBilingual()">▶ รันตวามร้ากกกก</button>
+      <button class="btn-stop" onclick="stopBilingual()">■ หยุดดดดด</button>
+      <button type="button" class="btn-yt" onclick="openYouTubeSong()">♫ เปิดเพลงใน YouTube</button>
+    </div>
+  </div>
+
+  <!-- ป๊อปอัปข้อความเด้งตอนจบเพลง -->
+  <div class="end-overlay" id="endOverlay">
+    <div class="end-popup">
+      <h2 id="endTitle">จบเพลงแล้ว ขอบคุณที่ยังอยู่น้ะะ 💕</h2>
+      <p id="endMessage">ผ่านมา6 เดือนแล้ว เค้ารักพิ่เหมือนเดิมน้ะ ขอท่ดที่ทำตัวดื้อไปบ้าง ไม่ได้อยากมีพิ่ทุกเทศกาล แต่อยากให้อยู่นานๆเลย รักที่สุดแล่ว❤️</p>
+      <div class="popup-actions">
+        <button class="btn-run" onclick="replayFromPopup()">↻ เล่นใหม่</button>
+        <button class="btn-stop" onclick="closeEndPopup()">กลับไปเล่นเพลงต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const verses = [
+      {
+        en: "I'm stuck with you, stuck with you, stuck with you",
+        th: "ฉันติดอยู่กับเธอ ติดอยู่กับเธอ ติดอยู่กับเธอแล้ว"
+      },
+      {
+        en: "So go ahead and drive me insane",
+        th: "งั้นก็เอาเลย ทำให้ฉันแทบบ้าไปเลยก็ได้"
+      },
+      {
+        en: "Baby, run your mouth",
+        th: "ที่รัก พูดออกมาให้เต็มที่เลย"
+      },
+      {
+        en: "I still wouldn't change",
+        th: "ฉันก็ยังไม่เปลี่ยนใจอยู่ดี"
+      },
+      {
+        en: "All this lovin' you, hatin' you, wantin' you",
+        th: "ทั้งรักเธอ หมั่นไส้เธอ และอยากได้เธอมาอยู่ใกล้ ๆ"
+      },
+      {
+        en: "I'm stuck with you, stuck with you, stuck with",
+        th: "ฉันติดอยู่กับเธอ ติดอยู่กับเธอ ติดอยู่กับ"
+      },
+      {
+        en: "You, you",
+        th: "เธอ เธอ"
+      },
+      {
+        en: "Stuck with you, stuck with you, stuck with you",
+        th: "ติดอยู่กับเธอ ติดอยู่กับเธอ ติดอยู่กับเธอจริง ๆ"
+      }
+    ];
+
+    let timer = null;
+    let running = false;
+
+    function openYouTubeSong() {
+      const rawUrl = "https://youtu.be/h2jvHynuMjI?si=W9mPP9Ucg7Ut4GI7";
+      if (!rawUrl) {
+        alert("กรุณาวางลิงก์เพลง YouTube ก่อนครับ");
+        return;
+      }
+
+      const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      try {
+        const parsed = new URL(normalizedUrl);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          window.open(parsed.href, "_blank", "noopener,noreferrer");
+        } else {
+          alert("ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https:// ครับ");
+        }
+      } catch {
+        alert("รูปแบบลิงก์ไม่ถูกต้องครับ");
+      }
+    }
+
+    function closeEndPopup() {
+      document.getElementById("endOverlay").classList.remove("show");
+    }
+
+    function openEndPopup() {
+      document.getElementById("endOverlay").classList.add("show");
+    }
+
+    function replayFromPopup() {
+      closeEndPopup();
+      playBilingual();
+    }
+
+    function stopBilingual() {
+      running = false;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      closeEndPopup();
+      document.getElementById("statusText").textContent = "หยุ๊ดดดดด";
+    }
+
+    function playBilingual() {
+      stopBilingual();
+      running = true;
+      document.getElementById("statusText").textContent = "กำลังรันความร้ากก";
+
+      const stage = document.getElementById("stage");
+      stage.innerHTML = "";
+
+      const blocks = verses.map((item) => {
+        const div = document.createElement("div");
+        div.className = "verse-block";
+
+        const enP = document.createElement("p");
+        enP.className = "en-line";
+
+        const thP = document.createElement("p");
+        thP.className = "th-line";
+
+        div.appendChild(enP);
+        div.appendChild(thP);
+        stage.appendChild(div);
+
+        return { div, enP, thP, en: item.en, th: item.th };
+      });
+
+      let idx = 0;
+      let phase = "en";
+      let charPos = 0;
+
+      function step() {
+        if (!running) return;
+
+        if (idx >= blocks.length) {
+          running = false;
+          timer = null;
+          document.getElementById("statusText").textContent = "จบแล้ว";
+          setTimeout(() => {
+            if (!running) openEndPopup();
+          }, 300);
+          return;
+        }
+
+        blocks.forEach((b, i) => {
+          b.div.classList.remove("active");
+          if (i < idx) b.div.classList.add("done");
+        });
+
+        const cur = blocks[idx];
+        cur.div.classList.add("active");
+
+        if (phase === "en") {
+          if (charPos <= cur.en.length) {
+            cur.enP.innerHTML = `${escapeHtml(cur.en.slice(0, charPos))}<span class="cursor"></span>`;
+            stage.scrollTop = stage.scrollHeight;
+            charPos++;
+            timer = setTimeout(step, 42);
+          } else {
+            cur.enP.textContent = cur.en;
+            phase = "th";
+            charPos = 0;
+            timer = setTimeout(step, 180);
+          }
+        } else {
+          if (charPos <= cur.th.length) {
+            cur.thP.innerHTML = `${escapeHtml(cur.th.slice(0, charPos))}<span class="cursor"></span>`;
+            stage.scrollTop = stage.scrollHeight;
+            charPos++;
+            timer = setTimeout(step, 38);
+          } else {
+            cur.thP.textContent = cur.th;
+            cur.div.classList.remove("active");
+            cur.div.classList.add("done");
+            idx++;
+            phase = "en";
+            charPos = 0;
+            timer = setTimeout(step, 550);
+          }
+        }
+      }
+
+      step();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener("DOMContentLoaded", playBilingual);
+  </script>
+
+</body>
+</html>
