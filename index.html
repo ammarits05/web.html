@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ปัวชัยบริการ — ดูแลด้วยใจ ส่งท้ายด้วยความอาลัยอย่างสมเกียรติ</title>
+    
+    <!-- Google Fonts: Prompt สำหรับความละมุนและอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF9F6',
+                        softgray: '#F0EFEA',
+                        earth: '#8D7B68',
+                        earthdark: '#6D5D4E',
+                        sage: '#D8E2DC',
+                        sagedark: '#9EB3A8',
+                        beige: '#E8DFD5',
+                        charcoal: '#4A4540'
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -10px rgba(141, 123, 104, 0.12)',
+                        'cute': '0 8px 20px -4px rgba(141, 123, 104, 0.18)',
+                        'floating': '0 12px 28px -5px rgba(109, 93, 78, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #4A4540;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* แอนิเมชันปุ่มกดน่ารักๆ นุ่มนวล */
+        .btn-cute {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-cute:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+        .btn-cute:active {
+            transform: translateY(1px) scale(0.97);
+        }
+
+        /* การ์ดสินค้าละมุนตา */
+        .product-card {
+            transition: all 0.35s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -12px rgba(141, 123, 104, 0.16);
+        }
+
+        /* แอนิเมชันสลับหน้า */
+        .fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ลายจุด/เส้นโค้งตกแต่งพื้นหลังเบาๆ */
+        .blob-bg {
+            border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sage selection:text-charcoal">
+
+    <!-- แถบนำทาง (Navbar) -->
+    <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-softgray transition-all">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- โลโก้ร้าน ปัวชัยบริการ -->
+                <button onclick="goHome()" class="flex items-center space-x-3 group text-left focus:outline-none">
+                    <div class="w-11 h-11 rounded-full bg-softgray group-hover:bg-sage/60 transition-colors flex items-center justify-center shadow-sm">
+                        <!-- ไอคอนดอกไม้สีขาวมินิมอล SVG -->
+                        <svg class="w-6 h-6 text-earth transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15"/>
+                            <circle cx="12" cy="12" r="2.5" fill="#FAF9F6"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-xl font-medium text-charcoal tracking-wide">ปัวชัยบริการ</span>
+                        <span class="block text-xs text-earth font-light">ดูแลด้วยใจ อาลัยอย่างสมเกียรติ</span>
+                    </div>
+                </button>
+
+                <!-- เมนูสำหรับหน้าจอ Desktop -->
+                <nav class="hidden md:flex items-center space-x-2">
+                    <button onclick="goHome('hero')" class="px-4 py-2 rounded-full text-sm text-charcoal hover:bg-softgray transition-colors">หน้าหลัก</button>
+                    <button onclick="goHome('products')" class="px-4 py-2 rounded-full text-sm text-charcoal hover:bg-softgray transition-colors">สินค้าและบริการ</button>
+                    <button onclick="goHome('steps')" class="px-4 py-2 rounded-full text-sm text-charcoal hover:bg-softgray transition-colors">ขั้นตอนการบริการ</button>
+                    <button onclick="goHome('contact')" class="ml-2 px-5 py-2.5 rounded-full text-sm font-medium bg-earth text-white shadow-soft btn-cute flex items-center gap-2">
+                        <i data-lucide="phone-call" class="w-4 h-4"></i>
+                        <span>ติดต่อเรา 24 ชม.</span>
+                    </button>
+                </nav>
+
+                <!-- ปุ่มเมนูสำหรับมือถือ -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="p-2.5 rounded-full bg-softgray text-charcoal hover:bg-beige transition-colors focus:outline-none" aria-label="เปิดเมนู">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- เมนู Dropdown บนมือถือ -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream border-b border-softgray px-4 pt-2 pb-5 space-y-2 shadow-soft">
+            <button onclick="goHome('hero'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-2xl text-charcoal hover:bg-softgray">🌿 หน้าหลัก</button>
+            <button onclick="goHome('products'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-2xl text-charcoal hover:bg-softgray">🤍 สินค้าและบริการ</button>
+            <button onclick="goHome('steps'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-2xl text-charcoal hover:bg-softgray">🕊️ ขั้นตอนการบริการ</button>
+            <button onclick="goHome('contact'); toggleMobileMenu()" class="block w-full text-center px-4 py-3 rounded-full bg-earth text-white font-medium mt-2">📞 ติดต่อสอบถาม 24 ชม.</button>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- มุมมองหลัก (HOME VIEW)                     -->
+    <!-- ========================================== -->
+    <main id="home-view" class="fade-in">
+        
+        <!-- 1. ส่วนหน้าหลัก (Hero Section) -->
+        <section id="hero" class="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
+            <!-- วงกลมตกแต่งพื้นหลังนุ่มนวล -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-sage/30 blob-bg blur-2xl -z-10"></div>
+            <div class="absolute top-40 -left-24 w-80 h-80 bg-beige/40 blob-bg blur-2xl -z-10"></div>
+
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+                <!-- ป้ายต้อนรับเล็กๆ -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-softgray border border-beige/60 text-earth text-xs sm:text-sm mb-6 shadow-sm">
+                    <span>🤍</span>
+                    <span>บริการด้วยความเข้าใจ เคียงข้างครอบครัวในทุกช่วงเวลา</span>
+                </div>
+
+                <!-- หัวข้อหลัก -->
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-medium text-charcoal leading-snug md:leading-tight mb-6">
+                    ปัวชัยบริการ<br>
+                    <span class="text-earth font-normal text-2xl sm:text-3xl md:text-4xl">ดูแลด้วยใจ ส่งท้ายด้วยความอาลัยอย่างสมเกียรติ</span>
+                </h1>
+
+                <!-- คำอธิบาย -->
+                <p class="max-w-2xl mx-auto text-charcoal/80 text-base sm:text-lg font-light leading-relaxed mb-10">
+                    ศูนย์รวมโลงศพคุณภาพดี ดีไซน์สุภาพเรียบหรู โลงเย็น ดอกไม้หน้าศพ และอุปกรณ์จัดงานศพครบวงจร 
+                    พร้อมให้คำปรึกษาและจัดส่งถึงสถานที่ด้วยความรวดเร็ว สุภาพ และจริงใจตลอด 24 ชั่วโมง
+                </p>
+
+                <!-- กลุ่มปุ่มกดน่ารักๆ -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#products" class="w-full sm:w-auto px-8 py-4 rounded-full bg-earth hover:bg-earthdark text-white font-medium shadow-cute btn-cute flex items-center justify-center gap-2.5">
+                        <span>🌿</span>
+                        <span>ดูรายการโลงศพและบริการ</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    
+                    <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-full bg-sage/70 hover:bg-sage text-charcoal font-medium shadow-soft btn-cute flex items-center justify-center gap-2.5 border border-sagedark/30">
+                        <span>🕊️</span>
+                        <span>ติดต่อสอบถามด่วน 24 ชม.</span>
+                    </a>
+                </div>
+
+                <!-- จุดเด่นเล็กๆ ด้านล่าง Hero -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mt-16 pt-10 border-t border-softgray">
+                    <div class="p-4 rounded-3xl bg-white/60 border border-softgray">
+                        <div class="text-2xl mb-1">🕰️</div>
+                        <div class="font-medium text-sm text-charcoal">บริการ 24 ชั่วโมง</div>
+                        <div class="text-xs text-earth font-light">พร้อมช่วยเหลือทุกเวลา</div>
+                    </div>
+                    <div class="p-4 rounded-3xl bg-white/60 border border-softgray">
+                        <div class="text-2xl mb-1">🤍</div>
+                        <div class="font-medium text-sm text-charcoal">ราคายุติธรรม</div>
+                        <div class="text-xs text-earth font-light">แจ้งรายละเอียดชัดเจน</div>
+                    </div>
+                    <div class="p-4 rounded-3xl bg-white/60 border border-softgray">
+                        <div class="text-2xl mb-1">🚚</div>
+                        <div class="font-medium text-sm text-charcoal">จัดส่งถึงที่</div>
+                        <div class="text-xs text-earth font-light">ครอบคลุมวัดและโรงพยาบาล</div>
+                    </div>
+                    <div class="p-4 rounded-3xl bg-white/60 border border-softgray">
+                        <div class="text-2xl mb-1">🌿</div>
+                        <div class="font-medium text-sm text-charcoal">ครบวงจรในที่เดียว</div>
+                        <div class="text-xs text-earth font-light">ดูแลทุกขั้นตอนพิธีการ</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ส่วนสินค้าและบริการ (Products & Services) -->
+        <section id="products" class="py-16 md:py-24 bg-softgray/60 rounded-t-[3rem]">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-cream text-earth text-xs mb-3 shadow-sm">✨ รายการสินค้าและบริการ</span>
+                    <h2 class="text-2xl sm:text-3xl font-medium text-charcoal mb-3">เลือกสรรอย่างประณีตและสมเกียรติ</h2>
+                    <p class="text-sm sm:text-base text-charcoal/75 font-light">สามารถคลิกที่รายการเพื่อดูรายละเอียดขนาด วัสดุ และสิ่งที่รวมอยู่ในชุดบริการได้ครับ</p>
+                </div>
+
+                <!-- แถบตัวกรองหมวดหมู่แบบปุ่มน่ารักๆ -->
+                <div class="flex flex-wrap justify-center gap-2.5 mb-10" id="category-filters">
+                    <button onclick="filterProducts('all')" data-cat="all" class="filter-btn active px-5 py-2.5 rounded-full text-sm font-medium bg-earth text-white shadow-soft btn-cute">
+                        ทั้งหมด
+                    </button>
+                    <button onclick="filterProducts('coffin')" data-cat="coffin" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-cream text-charcoal hover:bg-beige/60 shadow-sm btn-cute">
+                        🤍 โลงศพ
+                    </button>
+                    <button onclick="filterProducts('cold')" data-cat="cold" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-cream text-charcoal hover:bg-beige/60 shadow-sm btn-cute">
+                        ❄️ โลงเย็น
+                    </button>
+                    <button onclick="filterProducts('flower')" data-cat="flower" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium bg-cream text-charcoal hover:bg-beige/60 shadow-sm btn-cute">
+                        🌿 ดอกไม้และอุปกรณ์
+                    </button>
+                </div>
+
+                <!-- ตารางการ์ดสินค้า (Render ผ่าน JS) -->
+                <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                    <!-- การ์ดสินค้าจะถูกสร้างที่นี่ -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ส่วนขั้นตอนการบริการ (Service Steps) -->
+        <section id="steps" class="py-16 md:py-24 bg-cream">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-sage/50 text-charcoal text-xs mb-3">🕊️ ขั้นตอนเรียบง่าย ไม่ยุ่งยาก</span>
+                    <h2 class="text-2xl sm:text-3xl font-medium text-charcoal mb-3">เราพร้อมดูแลคุณใน 4 ขั้นตอน</h2>
+                    <p class="text-sm sm:text-base text-charcoal/75 font-light">ลดความกังวลใจในช่วงเวลาสำคัญ ให้ทีมงานมืออาชีพของเราช่วยประสานงานให้ครบถ้วน</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <!-- Step 1 -->
+                    <div class="relative bg-white p-6 rounded-3xl shadow-soft border border-softgray text-center">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-beige/60 text-earth font-semibold flex items-center justify-center text-lg">1</div>
+                        <h3 class="font-medium text-charcoal mb-2">พูดคุยและปรึกษา</h3>
+                        <p class="text-xs sm:text-sm text-charcoal/70 font-light leading-relaxed">โทรหรือแอดไลน์แจ้งความต้องการ งบประมาณ และสถานที่จัดงาน</p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="relative bg-white p-6 rounded-3xl shadow-soft border border-softgray text-center">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-sage/60 text-charcoal font-semibold flex items-center justify-center text-lg">2</div>
+                        <h3 class="font-medium text-charcoal mb-2">เลือกรูปแบบที่เหมาะสม</h3>
+                        <p class="text-xs sm:text-sm text-charcoal/70 font-light leading-relaxed">เลือกแบบโลงศพ โลงเย็น หรือชุดดอกไม้ที่ตรงกับความตั้งใจของครอบครัว</p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="relative bg-white p-6 rounded-3xl shadow-soft border border-softgray text-center">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-beige/60 text-earth font-semibold flex items-center justify-center text-lg">3</div>
+                        <h3 class="font-medium text-charcoal mb-2">จัดเตรียมและจัดส่ง</h3>
+                        <p class="text-xs sm:text-sm text-charcoal/70 font-light leading-relaxed">ทีมงานจัดเตรียมอุปกรณ์ครบชุด และเคลื่อนย้ายส่งถึงวัดหรือโรงพยาบาล</p>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="relative bg-white p-6 rounded-3xl shadow-soft border border-softgray text-center">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-sage/60 text-charcoal font-semibold flex items-center justify-center text-lg">4</div>
+                        <h3 class="font-medium text-charcoal mb-2">ดูแลจนเสร็จพิธี</h3>
+                        <p class="text-xs sm:text-sm text-charcoal/70 font-light leading-relaxed">ติดตั้งตรวจเช็กความเรียบร้อย พร้อมให้คำแนะนำตลอดงานพิธี</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ส่วนติดต่อเรา (Contact Section) -->
+        <section id="contact" class="py-16 md:py-24 bg-softgray/70 rounded-t-[3rem]">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-[2.5rem] p-6 sm:p-10 md:p-12 shadow-soft border border-beige/50">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                        
+                        <!-- ข้อมูลการติดต่อ -->
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sage/50 text-charcoal text-xs mb-4">
+                                <span>🌿</span> ติดต่อปัวชัยบริการ
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-medium text-charcoal mb-4">ยินดีให้คำปรึกษาด้วยความเต็มใจ</h2>
+                            <p class="text-sm sm:text-base text-charcoal/75 font-light mb-8 leading-relaxed">
+                                หากต้องการสอบถามรายละเอียดเพิ่มเติม หรือต้องการบริการเร่งด่วน สามารถโทรติดต่อหรือส่งข้อความหาเราได้ตลอด 24 ชั่วโมงครับ
+                            </p>
+
+                            <div class="space-y-4">
+                                <!-- โทรศัพท์ -->
+                                <a href="tel:0891234567" class="flex items-center p-4 rounded-2xl bg-cream hover:bg-beige/40 transition-colors border border-softgray group">
+                                    <div class="w-12 h-12 rounded-full bg-earth text-white flex items-center justify-center mr-4 shadow-sm group-hover:scale-105 transition-transform">
+                                        <i data-lucide="phone" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-earth">สายด่วนบริการ 24 ชั่วโมง (กดเพื่อโทร)</div>
+                                        <div class="text-lg font-medium text-charcoal">061-565-9507</div>
+                                        <div class="text-lg font-medium text-charcoal">090-125-4027</div>
+                                    </div>
+                                </a>
+
+                                <!-- Line ID -->
+                                <div class="flex items-center justify-between p-4 rounded-2xl bg-cream border border-softgray">
+                                    <div class="flex items-center">
+                                        <div class="w-12 h-12 rounded-full bg-sage text-charcoal flex items-center justify-center mr-4 shadow-sm font-semibold text-sm">
+                                            LINE
+                                        </div>
+                                        <div>
+                                            <div class="text-xs text-earth">พูดคุยและส่งรูปภาพทางไลน์</div>
+                                            <div class="text-base font-medium text-charcoal" id="line-id-text">@mksound</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="copyLineId()" class="px-4 py-2 rounded-full bg-white hover:bg-softgray text-xs font-medium text-charcoal border border-beige shadow-sm btn-cute flex items-center gap-1.5">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                        <span id="copy-btn-text">คัดลอก ID</span>
+                                    </button>
+                                </div>
+
+                                <!-- ที่ตั้งร้าน -->
+                                <div class="flex items-start p-4 rounded-2xl bg-cream border border-softgray">
+                                    <div class="w-12 h-12 rounded-full bg-beige/70 text-earth flex items-center justify-center mr-4 shrink-0">
+                                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-earth">ที่ตั้งร้านปัวชัยบริการ</div>
+                                        <div class="text-sm text-charcoal mt-0.5 leading-relaxed">
+                                            226 หมู่7 บ้านปัวชัย ตำบลฝายแก้ว อำเภอภูเพียง จังหวัดน่าน 55000 (ให้บริการจัดส่งทั่วจังหวัดและพื้นที่ใกล้เคียง)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ฟอร์มติดต่อด่วน -->
+                        <div class="bg-cream p-6 sm:p-8 rounded-3xl border border-softgray">
+                            <h3 class="text-lg font-medium text-charcoal mb-2">ฝากข้อมูลให้เจ้าหน้าที่ติดต่อกลับ</h3>
+                            <p class="text-xs text-earth font-light mb-6">เราจะติดต่อกลับหาท่านโดยเร็วที่สุดภายใน 5-10 นาทีครับ</p>
+
+                            <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs text-charcoal mb-1.5 ml-1">ชื่อผู้ติดต่อ *</label>
+                                    <input type="text" required placeholder="ระบุชื่อของคุณ" class="w-full px-4 py-3 rounded-2xl bg-white border border-beige/80 text-sm focus:outline-none focus:border-earth transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-charcoal mb-1.5 ml-1">เบอร์โทรศัพท์ติดต่อกลับ *</label>
+                                    <input type="tel" required placeholder="เช่น 08x-xxx-xxxx" class="w-full px-4 py-3 rounded-2xl bg-white border border-beige/80 text-sm focus:outline-none focus:border-earth transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-charcoal mb-1.5 ml-1">บริการที่สนใจหรือรายละเอียดเพิ่มเติม</label>
+                                    <textarea rows="3" placeholder="เช่น สอบถามชุดโลงศพมินิมอล, จัดส่งที่วัด..." class="w-full px-4 py-3 rounded-2xl bg-white border border-beige/80 text-sm focus:outline-none focus:border-earth transition-colors"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-3.5 rounded-full bg-earth hover:bg-earthdark text-white font-medium text-sm shadow-cute btn-cute flex items-center justify-center gap-2">
+                                    <span>🤍</span>
+                                    <span>ส่งข้อความให้ติดต่อกลับ</span>
+                                </button>
+                            </form>
+
+                            <!-- กล่องข้อความแจ้งเตือนเมื่อส่งฟอร์มสำเร็จ (แทน alert) -->
+                            <div id="form-success-msg" class="hidden mt-4 p-4 rounded-2xl bg-sage/50 border border-sagedark/40 text-center fade-in">
+                                <div class="text-xl mb-1">🕊️</div>
+                                <div class="text-sm font-medium text-charcoal">ได้รับข้อมูลเรียบร้อยแล้วครับ</div>
+                                <div class="text-xs text-charcoal/80 font-light mt-1">เจ้าหน้าที่ร้านปัวชัยบริการจะรีบติดต่อกลับหาท่านโดยเร็วที่สุด ขอบคุณที่ไว้วางใจครับ</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- หน้ารายละเอียดสินค้า / หน้าย่อย (DETAIL VIEW) -->
+    <!-- ========================================== -->
+    <section id="detail-view" class="hidden min-h-[80vh] py-10 md:py-16 fade-in">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- แถบด้านบนพร้อมปุ่มกลับไปหน้าหลักสุดน่ารัก -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <button onclick="goHome('products')" class="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white hover:bg-sage/50 text-charcoal text-sm font-medium shadow-soft border border-beige/70 btn-cute">
+                    <span class="w-7 h-7 rounded-full bg-softgray group-hover:bg-white flex items-center justify-center transition-colors">
+                        <i data-lucide="home" class="w-3.5 h-3.5 text-earth"></i>
+                    </span>
+                    <span>กลับไปหน้าหลัก</span>
+                </button>
+
+                <!-- Breadcrumb เล็กๆ -->
+                <div class="text-xs text-earth flex items-center gap-1.5">
+                    <button onclick="goHome()" class="hover:underline">หน้าหลัก</button>
+                    <span>/</span>
+                    <button onclick="goHome('products')" class="hover:underline">สินค้าและบริการ</button>
+                    <span>/</span>
+                    <span id="detail-breadcrumb" class="text-charcoal font-medium">รายละเอียด</span>
+                </div>
+            </div>
+
+            <!-- กล่องแสดงรายละเอียดสินค้า -->
+            <div class="bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-soft border border-softgray">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-center">
+                    
+                    <!-- ภาพประกอบสินค้า (SVG Minimal Art สวยงามสะอาดตา) -->
+                    <div id="detail-image-container" class="aspect-square rounded-3xl bg-cream border border-softgray flex flex-col items-center justify-center p-8 relative overflow-hidden">
+                        <!-- จะถูกเติมด้วย SVG เฉพาะของสินค้านั้นๆ -->
+                    </div>
+
+                    <!-- ข้อมูลรายละเอียด -->
+                    <div>
+                        <span id="detail-badge" class="inline-block px-3.5 py-1 rounded-full bg-sage/50 text-charcoal text-xs mb-3">
+                            หมวดหมู่
+                        </span>
+                        <h1 id="detail-title" class="text-2xl sm:text-3xl font-medium text-charcoal mb-2">
+                            ชื่อสินค้า
+                        </h1>
+                        <div id="detail-price" class="text-xl font-medium text-earth mb-5">
+                            ราคาเริ่มต้น
+                        </div>
+                        <p id="detail-desc" class="text-sm sm:text-base text-charcoal/80 font-light leading-relaxed mb-6">
+                            คำอธิบายรายละเอียดสินค้า
+                        </p>
+
+                        <!-- รายการสิ่งที่รวมอยู่ในชุด -->
+                        <div class="bg-cream rounded-2xl p-5 mb-8 border border-softgray">
+                            <h3 class="text-sm font-medium text-charcoal mb-3 flex items-center gap-2">
+                                <span>🌿</span>
+                                <span>รายละเอียดและสิ่งที่รวมในบริการ</span>
+                            </h3>
+                            <ul id="detail-features" class="space-y-2 text-xs sm:text-sm text-charcoal/80 font-light">
+                                <!-- รายการย่อย -->
+                            </ul>
+                        </div>
+
+                        <!-- ปุ่มดำเนินการ -->
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="inquireProduct()" class="flex-1 px-6 py-3.5 rounded-full bg-earth hover:bg-earthdark text-white font-medium text-sm shadow-cute btn-cute flex items-center justify-center gap-2">
+                                <span>🤍</span>
+                                <span>สอบถาม / สั่งจองรายการนี้</span>
+                            </button>
+                            <a href="tel:0891234567" class="px-6 py-3.5 rounded-full bg-sage/70 hover:bg-sage text-charcoal font-medium text-sm shadow-soft btn-cute flex items-center justify-center gap-2">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                                <span>โทรด่วน</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มกดกลับไปหน้าหลักขนาดใหญ่ด้านล่างเพื่อความสะดวก -->
+            <div class="mt-10 text-center">
+                <button onclick="goHome()" class="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-softgray hover:bg-beige/70 text-charcoal text-sm font-medium transition-all btn-cute shadow-sm">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-earth"></i>
+                    <span>กลับสู่หน้าหลัก ปัวชัยบริการ</span>
+                    <span>🕊️</span>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ปุ่มลอยกลับไปหน้าหลัก / ด้านบน (FLOATING BUTTON) -->
+    <!-- ========================================== -->
+    <button id="floating-home-btn" onclick="handleFloatingHomeClick()" title="กลับไปหน้าหลัก" class="fixed bottom-6 right-6 z-50 group flex items-center gap-2 px-4 py-3 rounded-full bg-white/95 backdrop-blur-md text-charcoal shadow-floating border border-beige hover:bg-sage/80 btn-cute transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
+        <div class="w-8 h-8 rounded-full bg-earth text-white flex items-center justify-center group-hover:scale-110 transition-transform">
+            <i data-lucide="home" class="w-4 h-4"></i>
+        </div>
+        <span class="text-xs sm:text-sm font-medium pr-1">หน้าหลัก</span>
+    </button>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-cream border-t border-softgray py-10 text-center">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="inline-flex items-center justify-center space-x-2 mb-3">
+                <span class="text-lg">🤍</span>
+                <span class="text-lg font-medium text-charcoal">ปัวชัยบริการ</span>
+                <span class="text-lg">🌿</span>
+            </div>
+            <p class="text-xs sm:text-sm text-earth font-light mb-4">
+                บริการโลงศพ โลงเย็น ดอกไม้หน้าศพ และอุปกรณ์จัดงานศพแบบครบวงจร — ดูแลด้วยใจ ส่งท้ายด้วยความอาลัยอย่างสมเกียรติ
+            </p>
+            <div class="text-xs text-charcoal/50 font-light">
+                © 2026 ปัวชัยบริการ (Puachai Service). สงวนลิขสิทธิ์.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast แจ้งเตือนเล็กๆ มุมจอ -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-charcoal text-white text-xs sm:text-sm shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <span>✨</span>
+        <span id="toast-message">คัดลอกเรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- JavaScript สำหรับควบคุมการทำงานทั้งหมด -->
+    <script>
+        // ข้อมูลสินค้าและบริการของร้านปัวชัยบริการ
+        const productsData = [
+            {
+                id: 'minimal-white',
+                category: 'coffin',
+                categoryName: 'โลงศพมินิมอล',
+                title: 'โลงศพมินิมอลสีขาวมุก',
+                price: 'เริ่มต้น 6,500 บาท',
+                shortDesc: 'ดีไซน์เรียบสะอาดตา สีขาวมุกนวลละมุน ให้ความรู้สึกสงบ บริสุทธิ์ และสมเกียรติ',
+                fullDesc: 'โลงศพทรงสุภาพ เคลือบสีขาวมุกเนื้อเนียนละเอียด ตกแต่งขอบคิ้วสีเงินหรือสีทองอ่อนอย่างลงตัว บุภายในด้วยผ้าต่วนสีขาวเนื้อนุ่ม พร้อมหมอนและผ้าห่มเข้าชุด เหมาะสำหรับครอบครัวที่ต้องการความเรียบง่ายและอบอุ่น',
+                features: [
+                    'ขนาดมาตรฐาน กว้าง 20 นิ้ว ยาว 185 ซม. (มีขนาดพิเศษรองรับ)',
+                    'บุผ้าต่วนสีขาวเกรดพรีเมียม พร้อมชุดเครื่องนอนครบเซ็ต',
+                    'ฟรี! ชุดอุปกรณ์พิธีศพพื้นฐาน (ธูป เทียน น้ำอบ ผ้าขาว)',
+                    'บริการจัดส่งฟรีในเขตอำเภอปัวและพื้นที่ใกล้เคียง'
+                ],
+                svgArt: `
+                    <svg class="w-40 h-40 text-earth" viewBox="0 0 120 120" fill="none">
+                        <rect x="20" y="38" width="80" height="44" rx="12" fill="#FFFFFF" stroke="#8D7B68" stroke-width="2.5"/>
+                        <rect x="28" y="46" width="64" height="28" rx="6" fill="#FAF9F6" stroke="#D8E2DC" stroke-width="2"/>
+                        <path d="M60 52V68M53 59H67" stroke="#8D7B68" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="90" cy="30" r="8" fill="#D8E2DC" opacity="0.6"/>
+                        <circle cx="30" cy="90" r="6" fill="#E8DFD5" opacity="0.8"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'teak-classic',
+                category: 'coffin',
+                categoryName: 'โลงศพไม้สัก',
+                title: 'โลงศพไม้สักทองเรียบหรู',
+                price: 'เริ่มต้น 12,500 บาท',
+                shortDesc: 'ผลิตจากไม้สักแท้คัดเกรด ลวดลายไม้ธรรมชาติงดงาม ทรงคุณค่าและอบอุ่น',
+                fullDesc: 'โลงศพไม้สักแท้ขัดเงาโชว์ลายไม้ธรรมชาติอย่างประณีต มีความแข็งแรงทนทาน ให้ความรู้สึกอบอุ่นและทรงเกียรติสูงสุด เหมาะสำหรับงานพิธีที่ต้องการความสง่างามแบบดั้งเดิมผสานความเรียบง่าย',
+                features: [
+                    'ไม้สักแท้คัดคุณภาพ เคลือบเงาอย่างประณีตไร้เสี้ยน',
+                    'มือจับทองเหลืองรมดำดีไซน์คลาสสิกเรียบหรู',
+                    'บุภายในด้วยผ้าไหมเทียมสีครีมทอง พร้อมหมอนหนุน',
+                    'รวมบริการเคลื่อนย้ายและจัดวางในศาลาพิธี'
+                ],
+                svgArt: `
+                    <svg class="w-40 h-40 text-earth" viewBox="0 0 120 120" fill="none">
+                        <path d="M22 42C22 36.4772 26.4772 32 32 32H88C93.5228 32 98 36.4772 98 42V78C98 83.5228 93.5228 88 88 88H32C26.4772 88 22 83.5228 22 78V42Z" fill="#E8DFD5" stroke="#6D5D4E" stroke-width="2.5"/>
+                        <path d="M32 45H88M32 75H88" stroke="#8D7B68" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <circle cx="60" cy="60" r="10" fill="#FAF9F6" stroke="#8D7B68" stroke-width="2"/>
+                        <path d="M60 55V65M56 59H64" stroke="#8D7B68" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'cold-coffin',
+                category: 'cold',
+                categoryName: 'บริการโลงเย็น',
+                title: 'โลงเย็นสแตนเลส / ลายไม้สุภาพ',
+                price: 'เริ่มต้น 3,500 บาท / งาน',
+                shortDesc: 'โลงเย็นระบบทำความเย็นมาตรฐาน ทำงานเงียบ ดูแลสภาพร่างได้อย่างสมบูรณ์',
+                fullDesc: 'บริการให้เช่าโลงเย็นคุณภาพสูง มีให้เลือกทั้งแบบสแตนเลสสะอาดตาและแบบหุ้มลายไม้สุภาพ ควบคุมอุณหภูมิคงที่ เครื่องเดินเงียบไม่รบกวนบรรยากาศการสวดพระอภิธรรม พร้อมทีมงานติดตั้งและดูแลตลอดงาน',
+                features: [
+                    'เครื่องทำความเย็นประสิทธิภาพสูง ทำงานเงียบสนิท',
+                    'ทำความสะอาดและฆ่าเชื้ออย่างละเอียดก่อนส่งมอบทุกครั้ง',
+                    'มีเจ้าหน้าที่ติดตั้งและตรวจสอบระบบไฟให้เรียบร้อย',
+                    'บริการรับ-ส่งถึงวัดหรือบ้านเจ้าภาพตรงเวลา'
+                ],
+                svgArt: `
+                    <svg class="w-40 h-40 text-earth" viewBox="0 0 120 120" fill="none">
+                        <rect x="20" y="35" width="80" height="50" rx="14" fill="#D8E2DC" fill-opacity="0.45" stroke="#8D7B68" stroke-width="2.5"/>
+                        <path d="M60 46V74M46 60H74M50 50L70 70M70 50L50 70" stroke="#6D5D4E" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="60" cy="60" r="4" fill="#FAF9F6"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'flower-set',
+                category: 'flower',
+                categoryName: 'ดอกไม้หน้าศพ',
+                title: 'ชุดจัดดอกไม้หน้าศพโทนขาว-เขียว',
+                price: 'เริ่มต้น 4,900 บาท',
+                shortDesc: 'จัดแต่งดอกไม้สดโทนสีขาวและใบไม้สีเขียวละมุน ให้บรรยากาศสงบ ร่มเย็น',
+                fullDesc: 'บริการจัดดอกไม้ประดับหน้าโลงศพและกรอบรูป เน้นโทนสีขาวครีมและเขียวธรรมชาติ (ดอกเบญจมาศขาว คาร์เนชั่น กล้วยไม้ และใบไม้ประดับ) ออกแบบให้ดูโปร่ง สบายตา สดชื่นตลอดระยะเวลาการจัดงาน',
+                features: [
+                    'ใช้ดอกไม้สดใหม่ คัดเกรดสวยทนทาน',
+                    'รวมชุดดอกไม้ประดับกรอบรูป และพุ่มดอกไม้ด้านข้าง',
+                    'สามารถปรับโทนสีตามความชอบของครอบครัวได้',
+                    'มีบริการรดน้ำดูแลความสดชื่นของดอกไม้ระหว่างงาน'
+                ],
+                svgArt: `
+                    <svg class="w-40 h-40 text-earth" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="55" r="22" fill="#D8E2DC" opacity="0.6"/>
+                        <path d="M60 40C63 48 72 52 72 55C72 58 63 62 60 70C57 62 48 58 48 55C48 52 57 48 60 40Z" fill="#FFFFFF" stroke="#8D7B68" stroke-width="2"/>
+                        <path d="M45 55C53 52 57 43 60 43C63 43 67 52 75 55C67 58 63 67 60 67C57 67 53 58 45 55Z" fill="#FFFFFF" stroke="#8D7B68" stroke-width="2"/>
+                        <circle cx="60" cy="55" r="5" fill="#E8DFD5" stroke="#8D7B68" stroke-width="1.5"/>
+                        <path d="M60 77V92M60 85C52 85 48 80 48 80M60 82C68 82 72 77 72 77" stroke="#6D5D4E" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'full-package',
+                category: 'coffin',
+                categoryName: 'ชุดบริการครบวงจร',
+                title: 'ชุดปัวชัยอุ่นใจ (ครบวงจร)',
+                price: 'เริ่มต้น 15,900 บาท',
+                shortDesc: 'รวมโลงศพ โลงเย็น ดอกไม้หน้าศพ และอุปกรณ์พิธีครบทุกอย่างในชุดเดียว',
+                fullDesc: 'แพ็กเกจยอดนิยมที่ช่วยแบ่งเบาภาระของครอบครัว ครบครันตั้งแต่โลงศพดีไซน์สุภาพ โลงเย็น ชุดดอกไม้หน้าศพ อุปกรณ์ประกอบพิธีสงฆ์ ไปจนถึงบริการรถเคลื่อนย้าย ดูแลครบจบในที่เดียวโดยไม่มีค่าใช้จ่ายแอบแฝง',
+                features: [
+                    'โลงศพสีขาวมุก หรือโลงลายไม้สุภาพ พร้อมชุดเครื่องนอน',
+                    'บริการโลงเย็นตลอดระยะเวลาตั้งบำเพ็ญกุศล',
+                    'ชุดดอกไม้หน้าศพโทนขาว-เขียว 1 ชุดใหญ่',
+                    'ชุดอุปกรณ์พิธีศพครบเซ็ต (กระถางธูป เชิงเทียน ด้ายสายสิญจน์ ฯลฯ)',
+                    'ฟรี! บริการรถเคลื่อนย้ายร่างและประสานงานสถานที่'
+                ],
+                svgArt: `
+                    <svg class="w-40 h-40 text-earth" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="60" r="34" fill="#FAF9F6" stroke="#D8E2DC" stroke-width="3"/>
+                        <path d="M60 42C55 34 42 36 42 47C42 56 60 70 60 70C60 70 78 56 78 47C78 36 65 34 60 42Z" fill="#E8DFD5" stroke="#8D7B68" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M40 82H80" stroke="#8D7B68" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'ceremony-kit',
+                category: 'flower',
+                categoryName: 'อุปกรณ์จัดงานศพ',
+                title: 'ชุดอุปกรณ์พิธีและของชำร่วย',
+                price: 'เริ่มต้น 1,500 บาท',
+                shortDesc: 'ชุดเครื่องใช้ในพิธีสงฆ์ กระถางธูป เชิงเทียน โกศ และของชำร่วยสุภาพ',
+                fullDesc: 'รวบรวมอุปกรณ์จำเป็นสำหรับงานบำเพ็ญกุศลและพิธีฌาปนกิจครบถ้วน จัดเตรียมเป็นชุดพร้อมใช้งาน สะดวก รวดเร็ว ไม่ตกหล่นรายการสำคัญ',
+                features: [
+                    'ชุดเครื่องตั้งหน้าศพ (กระถางธูป เชิงเทียน ตะเกียงน้ำมัน)',
+                    'ชุดผ้าไตรบังสุกุล ดอกไม้จันทน์ และธูปเทียน',
+                    'โกศเก็บอัฐิและชุดผ้าขาวห่ออัฐิ',
+                    'สามารถสั่งแยกชิ้นหรือสั่งเป็นชุดตามจำนวนแขกได้'
+                ],
+                svgArt: `
+                    <svg class="w-40 h-40 text-earth" viewBox="0 0 120 120" fill="none">
+                        <rect x="35" y="45" width="50" height="38" rx="10" fill="#FFFFFF" stroke="#8D7B68" stroke-width="2.2"/>
+                        <path d="M48 45V38C48 34.6863 50.6863 32 54 32H66C69.3137 32 72 34.6863 72 38V45" stroke="#8D7B68" stroke-width="2.2"/>
+                        <circle cx="60" cy="64" r="6" fill="#D8E2DC" stroke="#8D7B68" stroke-width="1.8"/>
+                    </svg>
+                `
+            }
+        ];
+
+        let currentSelectedProduct = null;
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderProducts('all');
+            setupFloatingButton();
+        });
+
+        // ฟังก์ชันสร้างการ์ดสินค้าในหน้าหลัก
+        function renderProducts(category) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+
+            const filtered = category === 'all' 
+                ? productsData 
+                : productsData.filter(item => item.category === category);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'product-card bg-white rounded-[2rem] p-6 border border-beige/60 shadow-soft flex flex-col justify-between fade-in';
+                card.innerHTML = `
+                    <div>
+                        <div class="aspect-[4/3] rounded-2xl bg-cream border border-softgray mb-5 flex items-center justify-center relative overflow-hidden group cursor-pointer" onclick="openProductDetail('${item.id}')">
+                            <div class="transition-transform duration-500 group-hover:scale-105">
+                                ${item.svgArt}
+                            </div>
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-medium text-earth shadow-sm">
+                                ${item.categoryName}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-medium text-charcoal mb-1.5 cursor-pointer hover:text-earth transition-colors" onclick="openProductDetail('${item.id}')">
+                            ${item.title}
+                        </h3>
+                        <div class="text-sm font-medium text-earth mb-3">${item.price}</div>
+                        <p class="text-xs sm:text-sm text-charcoal/75 font-light leading-relaxed mb-6">
+                            ${item.shortDesc}
+                        </p>
+                    </div>
+                    <button onclick="openProductDetail('${item.id}')" class="w-full py-3 px-4 rounded-full bg-softgray hover:bg-sage/70 text-charcoal text-xs sm:text-sm font-medium btn-cute flex items-center justify-center gap-2">
+                        <span>ดูรายละเอียด</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-earth"></i>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ฟังก์ชันกรองหมวดหมู่สินค้า
+        function filterProducts(category) {
+            // อัปเดตสถานะปุ่มกรอง
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.classList.remove('bg-cream', 'text-charcoal');
+                    btn.classList.add('bg-earth', 'text-white');
+                } else {
+                    btn.classList.remove('bg-earth', 'text-white');
+                    btn.classList.add('bg-cream', 'text-charcoal');
+                }
+            });
+
+            renderProducts(category);
+        }
+
+        // ฟังก์ชันเปิดหน้ารายละเอียดสินค้า (Detail View)
+        function openProductDetail(productId) {
+            const product = productsData.find(p => p.id === productId);
+            if (!product) return;
+
+            currentSelectedProduct = product;
+
+            // เติมข้อมูลลงใน Detail View
+            document.getElementById('detail-breadcrumb').textContent = product.title;
+            document.getElementById('detail-badge').textContent = `🤍 ${product.categoryName}`;
+            document.getElementById('detail-title').textContent = product.title;
+            document.getElementById('detail-price').textContent = product.price;
+            document.getElementById('detail-desc').textContent = product.fullDesc;
+            document.getElementById('detail-image-container').innerHTML = product.svgArt;
+
+            const featuresList = document.getElementById('detail-features');
+            featuresList.innerHTML = product.features.map(feat => `
+                <li class="flex items-start gap-2">
+                    <span class="text-earth mt-0.5">•</span>
+                    <span>${feat}</span>
+                </li>
+            `).join('');
+
+            // สลับหน้าจอจาก Home เป็น Detail
+            document.getElementById('home-view').classList.add('hidden');
+            const detailView = document.getElementById('detail-view');
+            detailView.classList.remove('hidden');
+            
+            // เลื่อนขึ้นด้านบนสุดอย่างนุ่มนวล
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // แสดงปุ่มลอยกลับหน้าหลักทันทีเมื่ออยู่ในหน้าย่อย
+            updateFloatingButtonVisibility();
+            lucide.createIcons();
+        }
+
+        // ฟังก์ชันกลับไปหน้าหลัก (Back to Home)
+        function goHome(targetSectionId = null) {
+            const homeView = document.getElementById('home-view');
+            const detailView = document.getElementById('detail-view');
+
+            detailView.classList.add('hidden');
+            homeView.classList.remove('hidden');
+
+            if (targetSectionId) {
+                setTimeout(() => {
+                    const el = document.getElementById(targetSectionId);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 50);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            updateFloatingButtonVisibility();
+        }
+
+        // ฟังก์ชันเมื่อกดปุ่ม "สอบถามรายการนี้" จากหน้ารายละเอียด
+        function inquireProduct() {
+            const productTitle = currentSelectedProduct ? currentSelectedProduct.title : '';
+            goHome('contact');
+            
+            setTimeout(() => {
+                const textarea = document.querySelector('#contact-form textarea');
+                if (textarea && productTitle) {
+                    textarea.value = `สนใจสอบถามรายละเอียดเพิ่มเติมเกี่ยวกับ "${productTitle}" ครับ/ค่ะ`;
+                    textarea.focus();
+                }
+            }, 400);
+        }
+
+        // ควบคุมปุ่มลอยมุมขวาล่าง (Floating Home Button)
+        function setupFloatingButton() {
+            window.addEventListener('scroll', updateFloatingButtonVisibility);
+        }
+
+        function updateFloatingButtonVisibility() {
+            const floatingBtn = document.getElementById('floating-home-btn');
+            const isDetailOpen = !document.getElementById('detail-view').classList.contains('hidden');
+            
+            // แสดงปุ่มลอยเมื่อเลื่อนหน้าจอลงมามากกว่า 300px หรือกำลังเปิดดูหน้าย่อยอยู่
+            if (window.scrollY > 300 || isDetailOpen) {
+                floatingBtn.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                floatingBtn.classList.add('opacity-100', 'translate-y-0');
+            } else {
+                floatingBtn.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                floatingBtn.classList.remove('opacity-100', 'translate-y-0');
+            }
+        }
+
+        function handleFloatingHomeClick() {
+            goHome();
+        }
+
+        // สลับเมนูบนมือถือ
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // คัดลอก Line ID พร้อมแสดง Toast น่ารักๆ
+        function copyLineId() {
+            const lineText = document.getElementById('line-id-text').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = lineText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('คัดลอก Line ID (@puachai.service) เรียบร้อยแล้ว 🤍');
+        }
+
+        // จัดการการส่งฟอร์มติดต่อ
+        async function handleContactSubmit(event) {
+  event.preventDefault();
+
+  const form = event.target;
+  const fields = form.querySelectorAll('input, textarea');
+  const payload = {
+    name: fields[0] ? fields[0].value.trim() : '',
+    phone: fields[1] ? fields[1].value.trim() : '',
+    detail: fields[2] ? fields[2].value.trim() : ''
+  };
+
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwjjJ-31FnLJfoLmQrbBMtiYHQzUr7_MSRM4ISunTMuP-lHp8ER56AasymIKmSEuexgjA/exec';
+
+  try {
+    await fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+
+    form.reset();
+    successMsg.classList.remove('hidden');
+    showToast('ส่งข้อมูลติดต่อเรียบร้อยแล้วครับ 🕊️');
+
+    setTimeout(() => {
+      successMsg.classList.add('hidden');
+    }, 8000);
+  } catch (error) {
+    //showToast('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้งครับ');
+  }
+}
+
+        // แสดงข้อความแจ้งเตือนด้านล่างจอ
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
